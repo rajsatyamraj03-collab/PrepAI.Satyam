@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeVault — Language Library</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080b10;
+  --panel: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2330;
+  --border: #21262d;
+  --border2: #30363d;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --muted2: #484f58;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --sidebar-w: 240px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+  height: 56px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.logo-mark {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #58a6ff, #bc8cff);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700; color: white;
+}
+.logo-text { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+.logo-text span { color: var(--accent); }
+
+.topbar-search { flex: 1; max-width: 400px; position: relative; }
+.topbar-search input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 7px 12px 7px 34px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.topbar-search input:focus { border-color: var(--accent); }
+.topbar-search input::placeholder { color: var(--muted2); }
+.search-ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+}
+.stat-pill b { color: var(--text); }
+
+.btn-new {
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #0d1117;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 700;
+  padding: 7px 16px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: opacity 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+.btn-new:hover { opacity: 0.85; transform: translateY(-1px); }
+
+/* LAYOUT */
+.layout { display: flex; flex: 1; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding: 16px 10px;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.sidebar-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted2);
+  padding: 8px 8px 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.sidebar-divider { height: 1px; background: var(--border); margin: 10px 4px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface); }
+.nav-item.active { background: var(--surface2); border-color: var(--border2); }
+
+.nav-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.nav-info { flex: 1; min-width: 0; }
+.nav-name { font-size: 13px; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-sub { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+.nav-count {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+.nav-item.active .nav-count { background: var(--accent); border-color: var(--accent); color: #0d1117; font-weight: 700; }
+
+/* MAIN */
+.main { flex: 1; overflow-y: auto; }
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Language section */
+.lang-section { border-bottom: 1px solid var(--border); }
+.section-hidden { display: none; }
+
+.lang-header {
+  padding: 20px 24px 16px;
+  display: flex; align-items: center; gap: 14px;
+  position: sticky; top: 0;
+  background: rgba(8, 11, 16, 0.95);
+  backdrop-filter: blur(8px);
+  z-index: 5;
+  border-bottom: 1px solid var(--border);
+}
+.lang-header-icon {
+  width: 44px; height: 44px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.lang-header-meta { flex: 1; }
+.lang-header-name { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+.lang-header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+.btn-add-to-lang {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--muted);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px; font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: all 0.2s;
+}
+.btn-add-to-lang:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Snippets */
+.snippets-list { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
+
+.snip-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  animation: slideIn 0.2s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.snip-row:hover { border-color: var(--border2); box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+
+.snip-head {
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; user-select: none;
+}
+.snip-head:hover { background: var(--surface2); }
+
+.chevron {
+  font-size: 10px; color: var(--muted2);
+  transition: transform 0.2s; flex-shrink: 0;
+  width: 16px;
+}
+.snip-row.open .chevron { transform: rotate(90deg); color: var(--muted); }
+
+.snip-title { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.snip-desc { font-size: 12px; color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.snip-tag {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  color: var(--muted); padding: 2px 7px; flex-shrink: 0;
+}
+
+.snip-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.icon-btn {
+  background: none; border: 1px solid transparent;
+  border-radius: 5px; color: var(--muted);
+  cursor: pointer; font-size: 12px; padding: 4px 7px;
+  transition: all 0.15s;
+}
+.icon-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+.icon-btn.del:hover { color: var(--red); border-color: var(--red); background: rgba(248,81,73,0.08); }
+
+.snip-body { display: none; border-top: 1px solid var(--border); }
+.snip-row.open .snip-body { display: block; }
+
+.code-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.dots { display: flex; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.copy-btn {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 3px 10px;
+  cursor: pointer; transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.ok { color: var(--green); border-color: var(--green); }
+
+pre.code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.65;
+  color: #c9d1d9;
+  padding: 16px;
+  overflow-x: auto; max-height: 340px;
+  background: var(--bg);
+  tab-size: 2;
+}
+pre.code::-webkit-scrollbar { height: 4px; width: 4px; }
+pre.code::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.empty-section { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* MODAL */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.overlay.show { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  width: 100%; max-width: 580px;
+  padding: 28px;
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.modal h2 { font-size: 18px; font-weight: 800; }
+.modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px; border-radius: 5px; transition: color 0.2s; }
+.modal-close:hover { color: var(--text); }
+
+.form-row { display: flex; gap: 12px; }
+.form-group { margin-bottom: 14px; flex: 1; }
+label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
+input[type="text"], select, textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; padding: 9px 12px;
+  outline: none; transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 150px; line-height: 1.55; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.btn-cancel {
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: 7px; color: var(--muted);
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+  padding: 8px 18px; cursor: pointer; transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+.btn-save {
+  background: var(--accent); border: none;
+  border-radius: 7px; color: #0d1117;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
+  padding: 8px 22px; cursor: pointer; transition: opacity 0.2s;
+}
+.btn-save:hover { opacity: 0.85; }
+
+.empty-main { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--muted); gap: 12px; }
+.empty-main .big { font-size: 48px; }
+.empty-main h3 { font-size: 18px; color: var(--text); font-weight: 700; }
+.empty-main p { font-size: 13px; text-align: center; max-width: 320px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">&lt;/&gt;</div>
+    <div class="logo-text">Code<span>Vault</span></div>
+  </div>
+  <div class="topbar-search">
+    <span class="search-ic">⌕</span>
+    <input type="text" id="search-input" placeholder="Search snippets or languages..." oninput="doSearch()">
+  </div>
+  <div class="topbar-right">
+    <div class="stat-pill"><b id="total-snip">0</b> snippets · <b id="total-langs">0</b> languages</div>
+    <button class="btn-new" onclick="openModal()">＋ New Snippet</button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-heading">New Snippet</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Language</label>
+        <select id="f-lang">
+          <option>C++</option><option>Python</option><option>Java</option>
+          <option>HTML</option><option>CSS</option><option>JavaScript</option>
+          <option>TypeScript</option><option>Rust</option><option>Go</option>
+          <option>SQL</option><option>Bash</option><option>PHP</option>
+          <option>Ruby</option><option>Swift</option><option>Kotlin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tag</label>
+        <input type="text" id="f-tag" placeholder="e.g. algorithm, OOP">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="f-title" placeholder="e.g. Merge Sort">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="f-desc" placeholder="What does this snippet do?">
+    </div>
+    <div class="form-group">
+      <label>Code</label>
+      <textarea id="f-code" placeholder="Paste your code here..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveSnippet()">Save Snippet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANG_META = {
+  'C++':        { color:'#9c5ccd', bg:'rgba(156,92,205,0.15)',  icon:'⚙️',  sub:'Systems & Performance' },
+  Python:       { color:'#4B8BBE', bg:'rgba(75,139,190,0.15)',  icon:'🐍',  sub:'General Purpose & Data Science' },
+  Java:         { color:'#f89820', bg:'rgba(248,152,32,0.15)',  icon:'☕',  sub:'Enterprise & Android' },
+  HTML:         { color:'#e34f26', bg:'rgba(227,79,38,0.15)',   icon:'🌐',  sub:'Web Structure & Markup' },
+  CSS:          { color:'#264de4', bg:'rgba(38,77,228,0.15)',   icon:'🎨',  sub:'Styling & Animations' },
+  JavaScript:   { color:'#f7df1e', bg:'rgba(247,223,30,0.12)', icon:'⚡',  sub:'Web Interactivity & Node.js' },
+  TypeScript:   { color:'#3178c6', bg:'rgba(49,120,198,0.15)', icon:'🔷',  sub:'Typed JavaScript' },
+  Rust:         { color:'#ce422b', bg:'rgba(206,66,43,0.15)',   icon:'🦀',  sub:'Safe Systems Programming' },
+  Go:           { color:'#00add8', bg:'rgba(0,173,216,0.15)',   icon:'🐹',  sub:'Cloud & Concurrency' },
+  SQL:          { color:'#e9822c', bg:'rgba(233,130,44,0.15)',  icon:'🗄️', sub:'Databases & Queries' },
+  Bash:         { color:'#4eaa25', bg:'rgba(78,170,37,0.15)',   icon:'💻',  sub:'Shell Scripting' },
+  PHP:          { color:'#777bb4', bg:'rgba(119,123,180,0.15)', icon:'🐘',  sub:'Web Backend' },
+  Ruby:         { color:'#cc342d', bg:'rgba(204,52,45,0.15)',   icon:'💎',  sub:'Elegant Scripting' },
+  Swift:        { color:'#fa7343', bg:'rgba(250,115,67,0.15)',  icon:'🍎',  sub:'iOS & macOS' },
+  Kotlin:       { color:'#7f52ff', bg:'rgba(127,82,255,0.15)', icon:'🎯',  sub:'Modern JVM & Android' },
+};
+
+const LANG_ORDER = ['C++','Python','Java','HTML','CSS','JavaScript','TypeScript','Rust','Go','SQL','Bash','PHP','Ruby','Swift','Kotlin'];
+
+const SEED = [
+  // C++
+  {id:101,lang:'C++',title:'Hello World',desc:'Classic entry point program',tag:'basics',
+   code:`#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, World!" << endl;
+    return 0;
+}`},
+  {id:102,lang:'C++',title:'Class & Constructor',desc:'OOP with encapsulation and constructor',tag:'OOP',
+   code:`#include <iostream>
+using namespace std;
+
+class Animal {
+private:
+    string name;
+    int age;
+public:
+    Animal(string n, int a) : name(n), age(a) {}
+    void speak() {
+        cout << name << " says Woof! Age: " << age << endl;
+    }
+};
+
+int main() {
+    Animal dog("Rex", 3);
+    dog.speak();
+    return 0;
+}`},
+  {id:103,lang:'C++',title:'STL Vector & Sort',desc:'Using vectors and sort from STL',tag:'STL',
+   code:`#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {5, 2, 9, 1, 7, 3};
+    sort(nums.begin(), nums.end());
+
+    for (int n : nums)
+        cout << n << " ";
+    // Output: 1 2 3 5 7 9
+    return 0;
+}`},
+  {id:104,lang:'C++',title:'Pointers & Memory',desc:'Dynamic allocation with new/delete',tag:'memory',
+   code:`#include <iostream>
+using namespace std;
+
+int main() {
+    int* ptr = new int(42);
+    cout << "Value: " << *ptr << endl;
+
+    *ptr = 100;
+    cout << "Updated: " << *ptr << endl;
+
+    delete ptr;
+    ptr = nullptr;
+    return 0;
+}`},
+  // Python
+  {id:201,lang:'Python',title:'List Comprehension',desc:'Concise list building with filtering',tag:'basics',
+   code:`# Squares of even numbers 1–20
+squares = [x**2 for x in range(1, 21) if x % 2 == 0]
+print(squares)
+
+# Flatten a 2D list
+matrix = [[1, 2], [3, 4], [5, 6]]
+flat = [num for row in matrix for num in row]
+print(flat)  # [1, 2, 3, 4, 5, 6]`},
+  {id:202,lang:'Python',title:'Decorators',desc:'Function decorators for timing',tag:'advanced',
+   code:`import time, functools
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        print(f"{func.__name__} took {elapsed:.4f}s")
+        return result
+    return wrapper
+
+@timer
+def slow_sum(n):
+    return sum(range(n))
+
+slow_sum(1_000_000)`},
+  {id:203,lang:'Python',title:'Dataclass',desc:'Modern Python dataclass with property',tag:'OOP',
+   code:`from dataclasses import dataclass, field
+from typing import List
+
+@dataclass
+class Student:
+    name: str
+    grade: int
+    scores: List[float] = field(default_factory=list)
+
+    @property
+    def average(self):
+        return sum(self.scores) / len(self.scores) if self.scores else 0.0
+
+s = Student("Alice", 10, [95.0, 88.5, 92.0])
+print(f"{s.name}: avg={s.average:.1f}")`},
+  {id:204,lang:'Python',title:'Context Manager',desc:'Custom context manager with __enter__/__exit__',tag:'patterns',
+   code:`class FileLogger:
+    def __init__(self, filename):
+        self.filename = filename
+        self.file = None
+
+    def __enter__(self):
+        self.file = open(self.filename, 'w')
+        return self.file
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.file:
+            self.file.close()
+        return False
+
+with FileLogger("log.txt") as f:
+    f.write("Log entry\n")`},
+  // Java
+  {id:301,lang:'Java',title:'Hello World',desc:'Basic Java program structure',tag:'basics',
+   code:`public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}`},
+  {id:302,lang:'Java',title:'Interface & Polymorphism',desc:'Interfaces enabling polymorphic behavior',tag:'OOP',
+   code:`interface Shape {
+    double area();
+    default String describe() {
+        return "Shape with area: " + String.format("%.2f", area());
+    }
+}
+
+class Circle implements Shape {
+    private double radius;
+    Circle(double r) { this.radius = r; }
+    public double area() { return Math.PI * radius * radius; }
+}
+
+class Rectangle implements Shape {
+    private double w, h;
+    Rectangle(double w, double h) { this.w = w; this.h = h; }
+    public double area() { return w * h; }
+}
+
+// Usage
+Shape[] shapes = { new Circle(5), new Rectangle(4, 6) };
+for (Shape s : shapes)
+    System.out.println(s.describe());`},
+  {id:303,lang:'Java',title:'Streams API',desc:'Collections with Java Stream filtering',tag:'collections',
+   code:`import java.util.*;
+import java.util.stream.*;
+
+List<String> names = Arrays.asList(
+    "Alice", "Bob", "Charlie", "Anna", "Brian"
+);
+
+List<String> result = names.stream()
+    .filter(n -> n.startsWith("A"))
+    .sorted()
+    .map(String::toUpperCase)
+    .collect(Collectors.toList());
+
+System.out.println(result); // [ALICE, ANNA]`},
+  {id:304,lang:'Java',title:'HashMap Operations',desc:'Common HashMap operations and iteration',tag:'collections',
+   code:`import java.util.*;
+
+Map<String, Integer> scores = new HashMap<>();
+scores.put("Alice", 95);
+scores.put("Bob", 82);
+scores.put("Charlie", 91);
+
+// Get with default
+int score = scores.getOrDefault("Dave", 0);
+
+// Iterate entries
+for (Map.Entry<String, Integer> entry : scores.entrySet()) {
+    System.out.println(entry.getKey() + ": " + entry.getValue());
+}
+
+// Merge / update
+scores.merge("Alice", 5, Integer::sum); // Alice: 100`},
+  // HTML
+  {id:401,lang:'HTML',title:'Semantic Page Structure',desc:'Modern semantic HTML5 document layout',tag:'structure',
+   code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>Article Title</h1>
+      <p>Content goes here...</p>
+    </article>
+    <aside>Related content</aside>
+  </main>
+  <footer>
+    <p>&copy; 2025 My Site</p>
+  </footer>
+</body>
+</html>`},
+  {id:402,lang:'HTML',title:'Form with Validation',desc:'HTML5 form with built-in input constraints',tag:'forms',
+   code:`<form action="/submit" method="POST">
+  <label for="email">Email *</label>
+  <input
+    type="email" id="email" name="email"
+    required placeholder="you@example.com"
+    autocomplete="email"
+  >
+
+  <label for="age">Age (18–99)</label>
+  <input type="number" id="age" name="age" min="18" max="99">
+
+  <label for="role">Role</label>
+  <select id="role" name="role">
+    <option value="">-- Select --</option>
+    <option value="dev">Developer</option>
+    <option value="designer">Designer</option>
+  </select>
+
+  <button type="submit">Submit</button>
+</form>`},
+  {id:403,lang:'HTML',title:'Accessible Data Table',desc:'Table with caption, scope, and thead/tfoot',tag:'tables',
+   code:`<table>
+  <caption>Monthly Sales Report</caption>
+  <thead>
+    <tr>
+      <th scope="col">Month</th>
+      <th scope="col">Revenue</th>
+      <th scope="col">Units</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">January</th>
+      <td>$12,400</td><td>248</td>
+    </tr>
+    <tr>
+      <th scope="row">February</th>
+      <td>$15,800</td><td>316</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row">Total</th>
+      <td>$28,200</td><td>564</td>
+    </tr>
+  </tfoot>
+</table>`},
+  // CSS
+  {id:501,lang:'CSS',title:'CSS Custom Properties',desc:'Design tokens with CSS variables & themes',tag:'variables',
+   code:`:root {
+  --color-primary: #58a6ff;
+  --color-bg: #0d1117;
+  --color-text: #e6edf3;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 32px;
+  --radius: 8px;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-text: #1c1c1c;
+}
+
+.card {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  box-shadow: var(--shadow);
+}`},
+  {id:502,lang:'CSS',title:'Flexbox Card Grid',desc:'Responsive card layout using flexbox',tag:'layout',
+   code:`.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+
+.card {
+  flex: 1 1 280px;
+  max-width: 400px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}`},
+  {id:503,lang:'CSS',title:'Keyframe Animations',desc:'Spin, pulse, and slide-in animations',tag:'animation',
+   code:`@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.85); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.loader {
+  width: 40px; height: 40px;
+  border: 4px solid #eee;
+  border-top-color: #58a6ff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}`},
+  {id:504,lang:'CSS',title:'CSS Grid Layout',desc:'Two-column grid with named areas',tag:'layout',
+   code:`.page {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: 56px 1fr auto;
+  grid-template-areas:
+    "header  header"
+    "sidebar content"
+    "footer  footer";
+  height: 100vh;
+}
+
+header  { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+main    { grid-area: content; }
+footer  { grid-area: footer; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header" "content" "footer";
+  }
+  .sidebar { display: none; }
+}`},
+  // JavaScript
+  {id:601,lang:'JavaScript',title:'Async/Await Fetch',desc:'Modern data fetching with error handling',tag:'async',
+   code:`async function fetchUser(userId) {
+  try {
+    const res = await fetch(\`https://api.example.com/users/\${userId}\`);
+
+    if (!res.ok) {
+      throw new Error(\`HTTP \${res.status}: \${res.statusText}\`);
+    }
+
+    return await res.json();
+  } catch (error) {
+    console.error("Fetch failed:", error.message);
+    return null;
+  }
+}
+
+const user = await fetchUser(42);
+if (user) console.log(\`Hello, \${user.name}!\`);`},
+  {id:602,lang:'JavaScript',title:'Event Delegation',desc:'Efficient event handling for dynamic lists',tag:'DOM',
+   code:`const list = document.getElementById('task-list');
+
+list.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+  if (!btn) return;
+
+  const action = btn.dataset.action;
+  const item = btn.closest('.task-item');
+
+  if (action === 'delete') {
+    item.remove();
+  } else if (action === 'complete') {
+    item.classList.toggle('done');
+  }
+});
+// Works for dynamically added items too!`},
+  {id:603,lang:'JavaScript',title:'Promise.all & allSettled',desc:'Running promises in parallel',tag:'async',
+   code:`// All in parallel — fails if any fails
+const [users, posts] = await Promise.all([
+  fetch('/api/users').then(r => r.json()),
+  fetch('/api/posts').then(r => r.json()),
+]);
+
+// Never rejects — gets all results
+const results = await Promise.allSettled([
+  fetch('/api/a'),
+  fetch('/api/b'),
+]);
+
+results.forEach(r => {
+  if (r.status === 'fulfilled') {
+    console.log('OK:', r.value);
+  } else {
+    console.warn('Failed:', r.reason);
+  }
+});`},
+  {id:604,lang:'JavaScript',title:'Proxy & Reflect',desc:'Intercepting object operations',tag:'advanced',
+   code:`const handler = {
+  get(target, prop) {
+    return prop in target
+      ? target[prop]
+      : \`[unknown: \${prop}]\`;
+  },
+  set(target, prop, value) {
+    if (typeof value !== 'number') {
+      throw new TypeError(\`\${prop} must be a number\`);
+    }
+    return Reflect.set(target, prop, value);
+  }
+};
+
+const stats = new Proxy({}, handler);
+stats.score = 100;
+console.log(stats.score);  // 100
+console.log(stats.rank);   // [unknown: rank]`},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let snippets = [];
+let editingId = null;
+
+function initApp() {
+  const stored = localStorage.getItem('codevault_v3');
+  snippets = stored ? JSON.parse(stored) : SEED;
+  if (!stored) persist();
+  render();
+}
+
+function persist() { localStorage.setItem('codevault_v3', JSON.stringify(snippets)); }
+
+function getLangs() {
+  const set = new Set(snippets.map(s => s.lang));
+  return LANG_ORDER.filter(l => set.has(l)).concat([...set].filter(l => !LANG_ORDER.includes(l)));
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+
+function render(searchQ = '') {
+  const langs = getLangs();
+  document.getElementById('total-snip').textContent = snippets.length;
+  document.getElementById('total-langs').textContent = langs.length;
+  renderSidebar(langs);
+  renderMain(langs, searchQ);
+}
+
+function renderSidebar(langs) {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<div class="sidebar-label">Languages</div>`;
+
+  langs.forEach(lang => {
+    const m = LANG_META[lang] || {color:'#888',bg:'rgba(136,136,136,0.1)',icon:'📄',sub:''};
+    const count = snippets.filter(s => s.lang === lang).length;
+    const div = document.createElement('div');
+    div.className = 'nav-item';
+    div.id = 'nav-' + slugify(lang);
+    div.onclick = () => scrollToLang(lang);
+    div.innerHTML = `
+      <div class="nav-icon" style="background:${m.bg}">${m.icon}</div>
+      <div class="nav-info">
+        <span class="nav-name" style="color:${m.color}">${lang}</span>
+        <span class="nav-sub">${count} snippet${count !== 1 ? 's' : ''}</span>
+      </div>
+      <span class="nav-count">${count}</span>`;
+    sb.appendChild(div);
+  });
+
+  sb.innerHTML += `<div class="sidebar-divider"></div>`;
+  const add = document.createElement('div');
+  add.className = 'nav-item';
+  add.onclick = openModal;
+  add.innerHTML = `<div class="nav-icon" style="background:rgba(88,166,255,0.12);color:var(--accent);font-size:18px">＋</div>
+    <div class="nav-info"><span class="nav-name" style="color:var(--accent)">Add Snippet</span></div>`;
+  sb.appendChild(add);
+}
+
+function renderMain(langs, searchQ = '') {
+  const mc = document.getElementById('main');
+  if (langs.length === 0) {
+    mc.innerHTML = `<div class="empty-main"><div class="big">📭</div><h3>No snippets yet</h3><p>Click "New Snippet" to start your code library.</p></div>`;
+    return;
+  }
+
+  mc.innerHTML = langs.map((lang, i) => {
+    const m = LANG_META[lang] || {color:'#888',bg:'rgba(136,136,136,0.1)',icon:'📄',sub:''};
+    let snips = snippets.filter(s => s.lang === lang);
+
+    if (searchQ) {
+      snips = snips.filter(s =>
+        s.title.toLowerCase().includes(searchQ) ||
+        (s.desc||'').toLowerCase().includes(searchQ) ||
+        s.code.toLowerCase().includes(searchQ) ||
+        (s.tag||'').toLowerCase().includes(searchQ)
+      );
+    }
+
+    const hidden = searchQ && snips.length === 0 ? 'section-hidden' : '';
+
+    return `
+    <section class="lang-section ${hidden}" id="sec-${slugify(lang)}">
+      <div class="lang-header">
+        <div class="lang-header-icon" style="background:${m.bg}">${m.icon}</div>
+        <div class="lang-header-meta">
+          <div class="lang-header-name" style="color:${m.color}">${lang}</div>
+          <div class="lang-header-sub">${m.sub} &nbsp;·&nbsp; ${snips.length} snippet${snips.length !== 1?'s':''}</div>
+        </div>
+        <button class="btn-add-to-lang" onclick="openModal('${lang}')">＋ Add</button>
+      </div>
+      <div class="snippets-list">
+        ${snips.length === 0
+          ? `<div class="empty-section">No snippets match your search in ${lang}.</div>`
+          : snips.map((s, si) => snippetHTML(s, m.color, si)).join('')}
+      </div>
+    </section>`;
+  }).join('');
+}
+
+function snippetHTML(s, color, si) {
+  return `
+  <div class="snip-row" id="snip-${s.id}" style="animation-delay:${si*0.04}s">
+    <div class="snip-head" onclick="toggleSnip(${s.id})">
+      <span class="chevron">▶</span>
+      <span class="snip-title">${escH(s.title)}</span>
+      <span class="snip-desc">${escH(s.desc||'')}</span>
+      <span class="snip-tag">${escH(s.tag||'snippet')}</span>
+      <div class="snip-btns" onclick="event.stopPropagation()">
+        <button class="icon-btn" onclick="openEdit(${s.id})" title="Edit">✎</button>
+        <button class="icon-btn del" onclick="deleteSnip(${s.id})" title="Delete">✕</button>
+      </div>
+    </div>
+    <div class="snip-body">
+      <div class="code-toolbar">
+        <div class="dots">
+          <div class="dot" style="background:#f85149"></div>
+          <div class="dot" style="background:#d29922"></div>
+          <div class="dot" style="background:#3fb950"></div>
+        </div>
+        <button class="copy-btn" id="cpbtn-${s.id}" onclick="copySnip(${s.id})">⎘ Copy</button>
+      </div>
+      <pre class="code">${escH(s.code)}</pre>
+    </div>
+  </div>`;
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────
+
+function toggleSnip(id) {
+  document.getElementById(`snip-${id}`)?.classList.toggle('open');
+}
+
+function copySnip(id) {
+  const s = snippets.find(x => x.id === id);
+  if (!s) return;
+  navigator.clipboard.writeText(s.code).then(() => {
+    const btn = document.getElementById(`cpbtn-${id}`);
+    if (btn) { btn.textContent = '✓ Copied!'; btn.classList.add('ok'); }
+    setTimeout(() => { if(btn){btn.textContent='⎘ Copy'; btn.classList.remove('ok');} }, 1800);
+  });
+}
+
+function scrollToLang(lang) {
+  document.getElementById(`sec-${slugify(lang)}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(`nav-${slugify(lang)}`)?.classList.add('active');
+}
+
+function doSearch() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  render(q);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+
+function openModal(presetLang = null) {
+  editingId = null;
+  document.getElementById('modal-heading').textContent = 'New Snippet';
+  document.getElementById('f-lang').value = presetLang || 'JavaScript';
+  ['f-title','f-desc','f-code','f-tag'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openEdit(id) {
+  const s = snippets.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modal-heading').textContent = 'Edit Snippet';
+  document.getElementById('f-lang').value = s.lang;
+  document.getElementById('f-title').value = s.title;
+  document.getElementById('f-desc').value = s.desc||'';
+  document.getElementById('f-code').value = s.code;
+  document.getElementById('f-tag').value = s.tag||'';
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+
+function saveSnippet() {
+  const lang  = document.getElementById('f-lang').value;
+  const title = document.getElementById('f-title').value.trim();
+  const desc  = document.getElementById('f-desc').value.trim();
+  const code  = document.getElementById('f-code').value;
+  const tag   = document.getElementById('f-tag').value.trim();
+
+  if (!title) { alert('Title is required.'); return; }
+  if (!code.trim()) { alert('Code is required.'); return; }
+
+  if (editingId) {
+    const idx = snippets.findIndex(s => s.id === editingId);
+    if (idx !== -1) snippets[idx] = {id:editingId,lang,title,desc,code,tag};
+  } else {
+    snippets.push({id:Date.now(),lang,title,desc,code,tag});
+  }
+
+  persist(); closeModal(); render();
+}
+
+function deleteSnip(id) {
+  if (!confirm('Delete this snippet?')) return;
+  snippets = snippets.filter(s => s.id !== id);
+  persist(); render();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+
+function escH(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function slugify(s) { return s.replace(/[^a-zA-Z0-9]/g,'_'); }
+
+// Close on overlay click
+document.getElementById('overlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+// Scroll spy
+document.getElementById('main').addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('.lang-section:not(.section-hidden)');
+  let active = null;
+  sections.forEach(sec => { if (sec.getBoundingClientRect().top < 100) active = sec.id.replace('sec-',''); });
+  if (active) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`nav-${active}`)?.classList.add('active');
+  }
+});
+
+initApp();
+</script>
+</body>
+</html>
